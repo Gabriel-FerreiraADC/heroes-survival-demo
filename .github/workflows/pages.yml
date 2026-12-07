@@ -1,0 +1,46 @@
+name: Publicar demo Godot
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Montar a distribuição web
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 15 --max-time 360 \
+            'https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz' \
+            --output "$RUNNER_TEMP/godot-templates.tpz"
+          unzip -p "$RUNNER_TEMP/godot-templates.tpz" templates/web_nothreads_release.zip > "$RUNNER_TEMP/godot-web.zip"
+          echo "5c54b5db14199571790576408940843b76e3e46884bf6c79d06b369334f512c1  $RUNNER_TEMP/godot-web.zip" | sha256sum --check
+          for file in js wasm audio.worklet.js; do
+            unzip -p "$RUNNER_TEMP/godot-web.zip" "godot.$file" > "dist/index.$file"
+          done
+          cp GODOT-LICENSE.txt GODOT-COPYRIGHT.txt dist/
+          test -s dist/index.pck
+          test -s dist/index.wasm
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
