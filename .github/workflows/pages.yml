@@ -35,6 +35,10 @@ jobs:
           for file in js wasm audio.worklet.js; do
             unzip -p "$RUNNER_TEMP/godot-web.zip" "godot.$file" > "dist/index.$file"
           done
+          for file in index.js index.wasm index.audio.worklet.js index.png index.icon.png index.apple-touch-icon.png; do
+            cp "dist/$file" "dist/aegis/$file"
+          done
+          test -s dist/aegis/index.pck
           cp GODOT-LICENSE.txt GODOT-COPYRIGHT.txt dist/
           test -s dist/index.pck
           test -s dist/index.wasm
