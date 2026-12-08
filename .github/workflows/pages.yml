@@ -35,7 +35,7 @@ jobs:
           for file in js wasm audio.worklet.js; do
             unzip -p "$RUNNER_TEMP/godot-web.zip" "godot.$file" > "dist/index.$file"
           done
-          for preview in aegis formacao artes farol; do
+          for preview in aegis formacao artes farol mares; do
             for file in index.js index.wasm index.audio.worklet.js index.png index.icon.png index.apple-touch-icon.png; do
               cp "dist/$file" "dist/$preview/$file"
             done
